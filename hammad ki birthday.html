@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Minimal version. How to use:
+       1) Save as birthday.html
+       2) Put photo file next to it named: hammad1.png (and optional hammad2.png)
+       3) Open in a browser. -->
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hammad — Birthday Gift</title>
+  <style>
+    :root{--bg:#0e1022;--card:#171936;--text:#e9edff;--muted:#aab0d1;--accent:#63f28f}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);}
+    .wrap{max-width:820px;margin:0 auto;padding:22px}
+    h1{font-size:28px;text-align:center;margin:18px 0}
+    .center{display:grid;place-items:center}
+    #mainPhoto{max-width:320px;width:90%;border-radius:14px;border:1px solid #283057;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    button{cursor:pointer;border:none;border-radius:12px;padding:12px 18px;font-weight:800;background:linear-gradient(135deg,#63f28f,#18d6a3);color:#04120a;box-shadow:0 6px 16px rgba(24,214,163,.25)}
+    .hide{display:none}
+    .card{background:var(--card);border:1px solid #232856;border-radius:14px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+    .book{position:relative;padding:0;border-radius:18px;overflow:hidden}
+    .page{padding:18px 18px 22px;line-height:1.5}
+    .book::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 1px, transparent 1px 2px)}
+    .muted{color:var(--muted)}
+    /* Game */
+    #field{position:relative;height:220px;border-radius:12px;background:#0b112c;border:1px solid #1f2a4a;margin-top:10px}
+    #target{position:absolute;width:58px;height:58px;border-radius:10px;background:linear-gradient(135deg,#5be37a,#63f28f);display:grid;place-items:center;font-weight:900;color:#001a0b}
+    .status{font-weight:700;color:#9be27a;margin-top:8px}
+    footer{padding:30px 0 50px;text-align:center;color:#8e92b8}
+    canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:10}
+  </style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <h1>Happy 17th, Hammad!</h1>
+  <div class="center"><img id="mainPhoto" alt="Hammad photo" src="hammad1.png"></div>
+  <div class="center" style="margin:18px 0 8px">
+    <button id="giftBtn">Gift click</button>
+  </div>
+
+  <!-- Book first -->
+  <section id="book" class="card book hide">
+    <div class="page">
+      <p><strong>Hammad Sajjid’s birthday was so fun!</strong> We’ve been online friends for three years, even though we’ve never met in real life. We celebrated by playing Free Fire and Minecraft together, laughing the whole time. It’s crazy how close we’ve become through games — distance never stopped our awesome friendship!</p>
+    </div>
+  </section>
+
+  <!-- Then the mini‑game -->
+  <section id="gameWrap" class="card hide" style="margin-top:14px">
+    <h3 style="margin:6px 0 4px">Mini‑game: Click the Creeper ⛏️</h3>
+    <p class="muted" style="margin:0 0 8px">You have 15 seconds. Tap the little alien whenever it moves.</p>
+    <div id="field"><div id="target">👾</div></div>
+    <p id="status" class="status">Time: 15 • Score: 0</p>
+    <div class="center" style="margin-top:10px"><button id="startBtn">Start</button></div>
+  </section>
+
+  <footer>Built for Hammad — keep the squad winning in Minecraft & Free Fire.<br><em>The credit goes to hadi and azan</em>.</footer>
+</div>
+
+<script>
+  // Gift reveal
+  const giftBtn=document.getElementById('giftBtn');
+  const book=document.getElementById('book');
+  const gameWrap=document.getElementById('gameWrap');
+  giftBtn.addEventListener('click',()=>{book.classList.remove('hide');giftBtn.disabled=true;giftBtn.textContent='Enjoy!';confettiBurst(160);setTimeout(()=>gameWrap.classList.remove('hide'),600)});
+
+  // Confetti (tiny)
+  const c=document.getElementById('confetti');const ctx=c.getContext('2d');let pieces=[];let W,H;function size(){W=c.width=innerWidth;H=c.height=innerHeight}size();addEventListener('resize',size);
+  function confettiBurst(n=120){for(let i=0;i<n;i++){pieces.push({x:Math.random()*W,y:-20-Math.random()*200,r:6+Math.random()*6,vY:2+Math.random()*3,vX:-2+Math.random()*4,rot:Math.random(),h:Math.random()*360});}}
+  (function draw(){ctx.clearRect(0,0,W,H);pieces.forEach(p=>{p.x+=p.vX;p.y+=p.vY;p.rot+=0.05;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=`hsl(${p.h},100%,60%)`;ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r);ctx.restore();});pieces=pieces.filter(p=>p.y<H+40);requestAnimationFrame(draw)})();
+
+  // Simple clicker game
+  const field=document.getElementById('field');const target=document.getElementById('target');const statusEl=document.getElementById('status');
+  let time=15,score=0,timer=null,playing=false;
+  function place(){const r=field.getBoundingClientRect();const x=Math.random()*(r.width-58);const y=Math.random()*(r.height-58);target.style.transform=`translate(${x}px,${y}px)`}
+  target.addEventListener('click',()=>{if(!playing)return;score++;statusEl.textContent=`Time: ${time} • Score: ${score}`;confettiBurst(12);place()});
+  document.getElementById('startBtn').addEventListener('click',()=>{if(playing)return;playing=true;time=15;score=0;place();statusEl.textContent=`Time: ${time} • Score: ${score}`;clearInterval(timer);timer=setInterval(()=>{time--;statusEl.textContent=`Time: ${time} • Score: ${score}`;if(time<=0){clearInterval(timer);playing=false;statusEl.textContent=`Time: 0 • Score: ${score}`;confettiBurst(120)}},1000)});
+  place();
+</script>
+</body>
+</html>
